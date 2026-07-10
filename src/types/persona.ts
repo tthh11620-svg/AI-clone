@@ -121,8 +121,10 @@ export interface SyncTestResult {
 
 export interface PersonaFeedback {
   personaId: PersonaId;
-  input: string;
-  reply: string;
+  userMessage: string;
+  cloneReply: string;
+  input?: string;
+  reply?: string;
   feedback: "like" | "dislike";
   createdAt: string;
 }
@@ -148,6 +150,7 @@ export type PersonaChatApiResponse =
       status: "success";
       reply: string;
       innerThought: string;
+      innerReason?: string;
       syncPoint: string;
     }
   | ApiErrorResponse;

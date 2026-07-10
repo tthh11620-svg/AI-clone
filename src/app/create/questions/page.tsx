@@ -4,13 +4,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { cloneQuestions, totalQuestionCount } from "@/data/cloneQuestions";
 import {
-  buildAxisAnswerSummaries,
   countAnswered,
   isAnswerComplete,
   sanitizeAnswers,
 } from "@/lib/answerSummary";
-import { generateCoreProfileJson, validateQuestionSet } from "@/lib/profileCalculator";
-import { clearAnswers, getAnswerState, saveAnswers, saveProfileJson } from "@/lib/storage";
+import { generateCoreProfileJson, generateCoreThinkingRules, validateQuestionSet } from "@/lib/profileCalculator";
+import { clearAnswers, getAnswerState, saveAnswers, saveCoreThinkingRules, saveProfileJson } from "@/lib/storage";
 import type { AnswerMap, AnswerOption } from "@/types";
 
 export default function QuestionsPage() {
@@ -53,11 +52,6 @@ export default function QuestionsPage() {
   const question = cloneQuestions[currentIndex];
   const selected = answers[question.id];
   const answeredCount = useMemo(() => countAnswered(answers), [answers]);
-  const axisSummaries = useMemo(() => buildAxisAnswerSummaries(answers), [answers]);
-  const currentAxisSummary = useMemo(
-    () => axisSummaries.find((axis) => axis.axisId === question.axisId),
-    [axisSummaries, question.axisId],
-  );
   const isComplete = useMemo(() => isAnswerComplete(answers), [answers]);
   const progress = Math.round((answeredCount / totalQuestionCount) * 100);
 
@@ -106,6 +100,7 @@ export default function QuestionsPage() {
     try {
       const profileJson = generateCoreProfileJson(answers);
       const nextState = saveProfileJson(profileJson);
+      saveCoreThinkingRules(generateCoreThinkingRules(profileJson));
       setUpdatedAt(nextState.updatedAt);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "결과를 만들 수 없어요.");
@@ -136,19 +131,27 @@ export default function QuestionsPage() {
 
   return (
     <main className="min-h-screen px-5 py-6 text-[#231f1c]">
-      <section className="mx-auto grid min-h-[92vh] w-full max-w-6xl gap-5 pt-12 lg:grid-cols-[0.72fr_1.28fr] lg:items-center lg:pt-0">
-        <aside className="rounded-lg border border-[#231f1c]/10 bg-white/78 p-5 shadow-sm">
-          <p className="text-sm font-black text-[#c7654b]">BALANCE TEST</p>
-          <h1 className="mt-3 text-3xl font-black leading-tight tracking-normal text-[#1f3d35]">
-            나의 선택 패턴을 분석하는 중
-          </h1>
-          <div className="mt-5 flex items-end justify-between gap-4">
+      <section className="mx-auto grid min-h-[92vh] w-full max-w-3xl place-items-center pt-12 sm:pt-6">
+        <section className="w-full rounded-lg border border-[#231f1c]/10 bg-white/84 p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="font-mono text-4xl font-black text-[#1f3d35]">
-                {answeredCount}/{totalQuestionCount}
+              <p className="text-sm font-black text-[#c7654b]">CORE TEST</p>
+              <h1 className="mt-2 text-3xl font-black leading-tight tracking-normal text-[#1f3d35]">
+                24개의 선택으로 나의 기본 Core 만들기
+              </h1>
+              <p className="mt-3 max-w-xl text-sm font-semibold leading-6 text-[#5a514b]">
+                이 테스트는 말투가 아니라, 내가 어떤 기준으로 판단하고 반응하는지 파악하는 단계입니다. 정답은 없으니 실제 나라면 더 가까운 쪽을 골라주세요.
               </p>
-              <p className="mt-1 text-sm font-semibold text-[#5a514b]">답변 저장됨</p>
             </div>
+            <span className="rounded-lg bg-[#e7f2eb] px-3 py-2 text-sm font-black text-[#1f3d35]">
+              {currentIndex + 1} / {totalQuestionCount}
+            </span>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between gap-4">
+            <p className="font-mono text-sm font-black text-[#5a514b]">
+              답변 저장 {answeredCount}/{totalQuestionCount}
+            </p>
             <button
               type="button"
               onClick={resetTest}
@@ -157,64 +160,11 @@ export default function QuestionsPage() {
               다시 시작
             </button>
           </div>
-          <div className="mt-4 h-3 overflow-hidden rounded-lg bg-[#efe9df]">
+          <div className="mt-3 h-3 overflow-hidden rounded-lg bg-[#efe9df]">
             <div className="h-full bg-[#c7654b] transition-all" style={{ width: `${progress}%` }} />
           </div>
 
-          <div className="mt-5 grid gap-2">
-            {axisSummaries.map((axis) => (
-              <button
-                key={axis.axisId}
-                type="button"
-                onClick={() => {
-                  const axisIndex = cloneQuestions.findIndex((item) => item.axisId === axis.axisId);
-                  if (axisIndex >= 0) {
-                    setCurrentIndex(axisIndex);
-                  }
-                }}
-                className={`rounded-lg border px-3 py-3 text-left transition ${
-                  question.axisId === axis.axisId
-                    ? "border-[#1f3d35] bg-[#1f3d35] text-white"
-                    : "border-[#231f1c]/10 bg-[#fbfaf6] text-[#5a514b] hover:border-[#c7654b]"
-                }`}
-              >
-                <span className="block text-sm font-black">{axis.shortTitle}</span>
-                <span className="mt-1 block text-xs font-bold">
-                  {axis.answeredCount}/{axis.totalCount} 응답
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {dataWarnings.length > 0 ? (
-            <div className="mt-4 rounded-lg bg-[#fff3ed] px-3 py-3 text-xs font-semibold leading-5 text-[#8f3f2f]">
-              {dataWarnings.map((warning) => (
-                <p key={warning}>{warning}</p>
-              ))}
-            </div>
-          ) : null}
-
-          {updatedAt ? (
-            <p className="mt-4 text-xs font-semibold text-[#5a514b]">
-              마지막 저장: {new Date(updatedAt).toLocaleString("ko-KR")}
-            </p>
-          ) : null}
-        </aside>
-
-        <section className="rounded-lg border border-[#231f1c]/10 bg-white/82 p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-sm font-black text-[#c7654b]">{currentAxisSummary?.title ?? "Core Personality"}</p>
-              <p className="mt-1 font-mono text-sm font-black text-[#5a514b]">
-                {currentIndex + 1} / {totalQuestionCount}
-              </p>
-            </div>
-            <span className="rounded-lg bg-[#e7f2eb] px-3 py-2 text-sm font-black text-[#1f3d35]">
-              A/B 선택형
-            </span>
-          </div>
-
-          <h2 className="mt-5 text-3xl font-black leading-tight tracking-normal text-[#1f3d35]">
+          <h2 className="mt-8 text-3xl font-black leading-tight tracking-normal text-[#1f3d35]">
             {question.question}
           </h2>
 
@@ -274,6 +224,18 @@ export default function QuestionsPage() {
           ) : null}
 
           {error ? <p className="mt-4 text-sm font-black text-[#c7654b]">{error}</p> : null}
+
+          {dataWarnings.length > 0 ? (
+            <p className="mt-4 rounded-lg bg-[#fff3ed] px-3 py-3 text-xs font-semibold leading-5 text-[#8f3f2f]">
+              질문 데이터 구조를 확인해주세요. 개발자 콘솔에 자세한 내용을 남겼어요.
+            </p>
+          ) : null}
+
+          {updatedAt ? (
+            <p className="mt-4 text-xs font-semibold text-[#5a514b]">
+              마지막 저장: {new Date(updatedAt).toLocaleString("ko-KR")}
+            </p>
+          ) : null}
         </section>
       </section>
     </main>

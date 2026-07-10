@@ -173,8 +173,8 @@ function buildSummary(axisResults: AxisProfileResult[]): CloneProfileJson["globa
   const cloneNickname = buildCloneNickname(axisResults);
   const oneLineSummary =
     strong.length > 0
-      ? `${strong[0].clone_label} 기질이 중심에 있고, ${decision.clone_label} 방식으로 상황을 처리하는 클론`
-      : "크게 한쪽으로 치우치기보다 상황과 사람에 따라 반응을 조절하는 밸런스 클론";
+      ? `${strong[0].clone_label} 흐름이 중심에 있고, ${decision.clone_label} 방식으로 상황을 처리하는 편`
+      : "크게 한쪽으로 치우치기보다 상황과 사람에 따라 반응을 조절하는 편";
   const signatureLine =
     decision.zone_level >= 3
       ? "일단 해보고 아니면 바꾸면 되지."
@@ -367,13 +367,11 @@ ${situationRule(
 export function generateCorePersonalityPrompt(profileJson: CloneProfileJson): string {
   return `# Core Personality Prompt
 
-이 Core Personality는 사용자의 24문항 Q&A 응답을 기반으로 생성된 오락형 AI 클론 판단 엔진이다.
+이 Core Personality는 사용자의 24문항 Q&A 응답을 기반으로 생성된 기본 판단 엔진이다.
 이 데이터는 말투가 아니라 사용자의 판단 방향, 반응 패턴, 상황별 행동 규칙을 정의한다.
 
 ## 1. Core Summary
-- 클론 별명: ${profileJson.global_summary.clone_nickname}
-- 한 줄 요약: ${profileJson.global_summary.one_line_summary}
-- 명대사: ${profileJson.global_summary.signature_line}
+- 기본 Core 요약: ${profileJson.global_summary.one_line_summary}
 - 대화 요약: ${profileJson.global_summary.conversation_style_summary}
 - 판단 요약: ${profileJson.global_summary.judgment_summary}
 - 감정 요약: ${profileJson.global_summary.emotional_summary}

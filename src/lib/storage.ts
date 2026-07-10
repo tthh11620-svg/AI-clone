@@ -118,6 +118,15 @@ export function saveProfileJson(profileJson: CloneProfileJson): StoredAnswerStat
   return state;
 }
 
+export function saveCoreThinkingRules(coreThinkingRules: string): PersonaWorkspaceState {
+  const previousState = getPersonaState();
+
+  return savePersonaState({
+    ...previousState,
+    generatedCoreThinkingRules: coreThinkingRules,
+  });
+}
+
 export function getProfileJson(): CloneProfileJson | null {
   return getAnswerState().profileJson ?? null;
 }
@@ -207,6 +216,18 @@ export function savePersonaChatResult(result: PersonaChatResult): PersonaWorkspa
       ...previousState.chatHistoryByPersona,
       [result.personaId]: [result, ...previousHistory].slice(0, 30),
     },
+  });
+}
+
+export function clearPersonaChatHistory(personaId: PersonaId): PersonaWorkspaceState {
+  const previousState = getPersonaState();
+  const nextHistory = { ...previousState.chatHistoryByPersona };
+  delete nextHistory[personaId];
+
+  return savePersonaState({
+    ...previousState,
+    chatHistoryByPersona: nextHistory,
+    lastPlaygroundInput: "",
   });
 }
 

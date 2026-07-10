@@ -9,7 +9,7 @@ export default function LegacyCreateEntryPage() {
           이제 바로 밸런스 테스트로 시작해요
         </h1>
         <p className="mt-4 leading-7 text-[#5a514b]">
-          별도 개인정보 입력 없이 24개의 A/B 선택만으로 AI 클론의 응답 데이터를 준비합니다.
+          별도 개인정보 입력 없이 24개의 A/B 선택만으로 기본 Core 데이터를 준비합니다.
         </p>
         <Link
           href="/create/questions"
