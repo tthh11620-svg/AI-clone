@@ -71,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse<AnalyzeTo
 
   const llmAnalysis = await requestJsonFromOpenAI<PersonaToneAnalysisResult>({
     system:
-      "너는 특정 화자의 카카오톡 메시지만 분석해 관계별 말투 규칙을 JSON으로 만드는 분석 엔진이다. 출력은 JSON.parse 가능한 순수 JSON만 허용된다.",
+      "너는 특정 화자의 카카오톡 메시지만 분석해 실제 카톡 말투 규칙을 JSON으로 만드는 분석 엔진이다. 원문에 없는 표현은 추측하지 말고, 예시 문장은 반드시 원문 그대로 발췌한다. 출력은 JSON.parse 가능한 순수 JSON만 허용된다.",
     user: prompt,
   });
   const analysis = hasAnalysis(llmAnalysis) ? llmAnalysis : fallbackAnalysis;
@@ -96,4 +96,3 @@ export async function POST(request: NextRequest): Promise<NextResponse<AnalyzeTo
     warnings,
   });
 }
-
